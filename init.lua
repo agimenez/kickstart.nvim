@@ -110,7 +110,12 @@ do
   vim.o.number = true
   -- You can also add relative line numbers, to help with jumping.
   --  Experiment for yourself to see if you like it!
-  -- vim.o.relativenumber = true
+  vim.o.relativenumber = true
+
+  -- Show tabs 4 columns wide, and indent by 4.
+  -- guess-indent can still change this for a buffer, based on its contents.
+  vim.o.tabstop = 4
+  vim.o.shiftwidth = 4
 
   -- Enable mouse mode, can be useful for resizing splits for example!
   vim.o.mouse = 'a'
@@ -210,6 +215,10 @@ do
   }
 
   vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
+  vim.keymap.set('n', '<leader>Q', '<cmd>cclose<CR><cmd>lclose<CR>', { desc = 'Close [Q]uickfix and location lists' })
+
+  -- Run the default recipe of the Justfile in the current directory
+  vim.keymap.set('n', '<leader>j', '<cmd>!just<CR>', { desc = 'Run [J]ust' })
 
   -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
   -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
@@ -413,6 +422,7 @@ do
       { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
       { '<leader>t', group = '[T]oggle' },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
+      { '<leader>g', group = '[G]o' }, -- See after/ftplugin/go.lua
       { 'gr', group = 'LSP Actions', mode = { 'n' } },
     },
   }
@@ -804,6 +814,7 @@ do
   local ensure_installed = vim.tbl_keys(servers or {})
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
+    'goimports',
   })
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -826,6 +837,7 @@ do
     format_on_save = function(bufnr)
       -- You can specify filetypes to autoformat on save here:
       local enabled_filetypes = {
+        go = true,
         -- lua = true,
         -- python = true,
       }
@@ -840,6 +852,7 @@ do
     },
     -- You can also specify external formatters in here.
     formatters_by_ft = {
+      go = { 'goimports' }, -- gofmt plus adding and removing imports
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
       -- python = { "isort", "black" },
